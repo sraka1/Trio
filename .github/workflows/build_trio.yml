@@ -14,7 +14,7 @@ on:
 env:
   GH_PAT: ${{ secrets.GH_PAT }}
   UPSTREAM_REPO: nightscout/Trio
-  UPSTREAM_BRANCH: ${{ github.ref_name }} # branch on upstream repository to sync from (replace with specific branch name if needed)
+  UPSTREAM_BRANCH: dev # this branch follows nightscout/Trio dev; only the runner and Xcode version below differ
   TARGET_BRANCH: ${{ github.ref_name }} # target branch on fork to be kept in sync
 
 jobs:
@@ -230,7 +230,8 @@ jobs:
   build:
     name: Build
     needs: [check_status]
-    runs-on: xcode-27
+    # xcode-27 runners are rarely available (GitHub capacity shortage); the Intel macOS 26 pool is.
+    runs-on: macos-26-intel
     permissions:
       contents: write
     outputs:
@@ -249,7 +250,7 @@ jobs:
         (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
     steps:
       - name: Select Xcode version
-        run: "sudo xcode-select --switch /Applications/Xcode_27.2.app/Contents/Developer"
+        run: "sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer"
       
       - name: Checkout Repo for building
         uses: actions/checkout@v5
