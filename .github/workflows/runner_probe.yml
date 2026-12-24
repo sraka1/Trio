@@ -1,0 +1,26 @@
+# Temporary: checks which GitHub-hosted macOS runner pools hand out a runner,
+# and which Xcode versions each image has. Safe to delete with this branch.
+name: Runner probe (temporary)
+on:
+  push:
+    branches: [runner-test]
+    paths: [".github/workflows/runner_probe.yml"]
+
+permissions: {}
+
+jobs:
+  probe:
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-latest, macos-15, macos-26-intel, macos-15-intel]
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 5
+    steps:
+      - name: Show macOS and Xcode versions
+        run: |
+          sw_vers
+          uname -m
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
